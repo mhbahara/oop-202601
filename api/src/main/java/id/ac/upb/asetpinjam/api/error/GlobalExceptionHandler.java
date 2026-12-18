@@ -1,5 +1,14 @@
 package id.ac.upb.asetpinjam.api.error;
 
+import id.ac.upb.asetpinjam.api.aset.AsetSudahAdaException;
+import id.ac.upb.asetpinjam.api.aset.AsetTidakDitemukanException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
@@ -14,4 +23,32 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(AsetTidakDitemukanException.class)
+    public ResponseEntity<KesalahanApi> tidakDitemukan(AsetTidakDitemukanException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new KesalahanApi(404, ex.getMessage(), Map.of()));
+    }
+
+    @ExceptionHandler(AsetSudahAdaException.class)
+    public ResponseEntity<KesalahanApi> sudahAda(AsetSudahAdaException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new KesalahanApi(409, ex.getMessage(), Map.of()));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<KesalahanApi> validasiGagal(MethodArgumentNotValidException ex) {
+        Map<String, String> kesalahan = new LinkedHashMap<>();
+        for (FieldError fe : ex.getBindingResult().getFieldErrors()) {
+            kesalahan.put(fe.getField(), fe.getDefaultMessage());
+        }
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new KesalahanApi(400, "Data tidak valid", kesalahan));
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<KesalahanApi> argumenTidakValid(IllegalArgumentException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new KesalahanApi(400, ex.getMessage(), Map.of()));
+    }
 }
