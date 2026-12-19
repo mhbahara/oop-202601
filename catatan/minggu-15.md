@@ -1,13 +1,14 @@
 # Catatan Minggu 15: Ulasan Sejawat dan Dokumentasi
 
 ## Yang saya kerjakan
-Saya menambah dokumentasi cara menjalankan aplikasi di README, JavaDoc pada kelas API utama, dan anotasi OpenAPI untuk endpoint aset, peminjaman, dan laporan. Saya juga menyiapkan catatan ini dan mengecek ulang rubrik ulasan sejawat. PR belum dibuka karena belum ada commit/push; ulasan dua PR teman juga masih menunggu PR dari dosen.
+Saya menambah dokumentasi cara menjalankan aplikasi di README, JavaDoc pada kelas API utama, dan anotasi OpenAPI untuk endpoint aset, peminjaman, dan laporan. Saya juga menyiapkan catatan ini dan mengecek ulang rubrik ulasan sejawat. Saya sudah membuat Pull Request (PR) #1 dari branch minggu-15 menuju main di repositori saya sendiri. Ulasan dua PR teman masih menunggu penugasan dari dosen.
 
 ## Keputusan desain
 Dokumentasi memakai bahasa Indonesia dan contoh perintah PowerShell serta Bash. OpenAPI memakai `springdoc` yang sudah ada, tanpa menambah dependensi baru. Saya tidak mengubah logika bisnis atau kontrak dosen; perubahan hanya dokumentasi dan anotasi.
 
 ## Kendala
-PR dan ulasan sejawat belum bisa dikerjakan karena instruksi melarang commit/push dan dosen belum memberikan dua PR yang harus diulas. Saya menyiapkan rubrik dan menunggu penugasan tersebut.
+## Kendala
+Kendala yang saya hadapi adalah memahami bagian dokumentasi yang perlu ditambahkan dan menyesuaikannya dengan struktur proyek yang sudah ada. Saya juga perlu memastikan penjelasan pada README, JavaDoc, dan anotasi OpenAPI sesuai dengan fungsi masing-masing serta tidak mengubah logika program.
 
 ## Penggunaan AI
 - Alat yang dipakai: ChatGPT
