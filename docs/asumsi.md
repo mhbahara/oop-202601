@@ -159,3 +159,42 @@ Aturan ambigu lain dijawab setelah fiturnya dikerjakan di minggu berikutnya (ber
 - Alasan: `TreeMap` membuat keluaran stabil untuk dibaca dan diuji. `Halaman<T>` dibuat generik supaya satu kelas dan satu method pembagi halaman bisa dipakai ulang untuk tipe data apa pun (aset sekarang, peminjaman nanti) tanpa cast dan tanpa menulis ulang logikanya.
 - Dampak ke kode: `LaporanController.asetPerJenis`, `Halaman.dari`, `AsetService.halaman`, `AsetController.halaman`.
 - Tes yang membuktikan: `Minggu13LanjutanApiTest.laporanAsetPerJenisMemakaiStream`
+
+## A-21: repository dipilih lewat profil Spring (minggu 14)
+- Pertanyaan: Bagaimana API memilih antara penyimpanan di memori dan PostgreSQL tanpa merusak tes lama?
+- Keputusan: `JdbcAsetRepository` diberi `@Profile("jdbc")` dan `@Primary`. Tanpa profil `jdbc`, `InMemoryAsetRepository` yang aktif. Docker menyalakan profil `jdbc`
+  lewat `SPRING_PROFILES_ACTIVE`.
+- Alasan: Tes minggu 12 dan 13 berjalan tanpa database dan harus tetap hijau, sedangkan aplikasi sungguhan harus menyimpan ke database. `AsetService` hanya mengenal
+  interface `AsetRepository`, jadi pergantian ini tidak mengubah service maupun controller (prinsip DIP).
+- Dampak ke kode: `JdbcAsetRepository`, `InMemoryAsetRepository`, `AsetService` (tidak berubah).
+- Tes yang membuktikan: `Minggu12AsetApiTest` dan `Minggu13LanjutanApiTest` (profil bawaan, memori); `Minggu11DaoTest` untuk DAO. Pada profil `jdbc` dibuktikan manual:
+  data tetap ada setelah `docker compose restart api` (lihat laporan minggu 14).
+
+## A-22: konfigurasi lewat variabel lingkungan dan host `db` di Docker (minggu 14)
+- Pertanyaan: Di mana kredensial database disimpan, dan host mana yang dipakai di dalam container?
+- Keputusan: Kredensial dibaca dari variabel lingkungan (`DB_URL`, `DB_USER`, `DB_PASSWORD`) yang bersumber dari `.env` dan tidak masuk Git; `.dockerignore` mengecualikan `.env`.
+  Di `docker-compose.yml`, `DB_URL` untuk layanan `api` memakai host `db`, sedangkan saat menjalankan dari komputer langsung memakai `localhost`.
+- Alasan: Menaruh sandi di berkas yang di-commit membocorkannya. Di dalam jaringan Docker, `localhost` menunjuk container itu sendiri, sedangkan layanan database dikenali dengan nama `db`.
+- Dampak ke kode: `docker-compose.yml`, `Dockerfile`, `.dockerignore`, `Koneksi.baru` (membaca variabel lingkungan).
+- Tes yang membuktikan: Bukti manual: `docker compose up --build` berhasil dan API terhubung ke database.
+
+## A-23: API menunggu database sehat (minggu 14)
+- Pertanyaan: Bagaimana mencegah API mulai sebelum PostgreSQL siap menerima koneksi?
+- Keputusan: Layanan `db` diberi `healthcheck` (`pg_isready`) dan layanan `api` memakai `depends_on` dengan `condition: service_healthy`.
+- Alasan: Tanpa itu, API bisa mulai lebih cepat daripada database dan gagal saat membuka koneksi pertama.
+- Dampak ke kode: `docker-compose.yml`.
+- Tes yang membuktikan: Bukti manual: `docker compose ps` menampilkan `db` berstatus `healthy` sebelum `api` berjalan.
+
+## A-24: kegagalan database menjadi 500 dengan pesan umum (minggu 14)
+- Pertanyaan: Apa yang dikirim ke pemanggil bila database gagal?
+- Keputusan: `DataAksesException` dipetakan menjadi 500 dalam bentuk `KesalahanApi` dengan pesan umum "Terjadi kesalahan pada penyimpanan data", tanpa detail SQL.
+- Alasan: Pesan SQL dapat membocorkan struktur tabel dan data. Pemanggil hanya perlu tahu bahwa terjadi kegagalan di sisi server.
+- Dampak ke kode: `GlobalExceptionHandler.kegagalanPenyimpanan`.
+- Tes yang membuktikan: Belum ada tes otomatis. (Tambahkan tes bila sempat.)
+
+## A-25: skema dimuat hanya saat volume database baru (minggu 14)
+- Pertanyaan: Kapan `sql/schema.sql` dan `sql/seed.sql` dijalankan, dan bagaimana mengulang dari nol?
+- Keputusan: Keduanya dimuat otomatis oleh image PostgreSQL hanya saat volume data masih kosong. Untuk mengulang dari nol dipakai `docker compose down -v` lalu `docker compose up --build`.
+- Alasan: Perilaku ini bawaan image PostgreSQL. Karena itu mengubah `schema.sql` atau sandi tidak berpengaruh sampai volume lama dihapus.
+- Dampak ke kode: `docker-compose.yml` (volume `./sql` ke `/docker-entrypoint-initdb.d`).
+- Tes yang membuktikan: Bukti manual: setelah `down -v`, tabel `aset`, `peminjam`, dan `peminjaman` terbentuk kembali.

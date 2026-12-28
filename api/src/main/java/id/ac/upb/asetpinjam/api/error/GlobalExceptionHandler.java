@@ -2,6 +2,7 @@ package id.ac.upb.asetpinjam.api.error;
 
 import id.ac.upb.asetpinjam.api.aset.AsetSudahAdaException;
 import id.ac.upb.asetpinjam.api.aset.AsetTidakDitemukanException;
+import id.ac.upb.asetpinjam.exception.DataAksesException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -50,6 +51,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<KesalahanApi> isiTidakDapatDibaca(HttpMessageNotReadableException e) {
         return respons(HttpStatus.BAD_REQUEST, 400, "Isi permintaan tidak dapat dibaca atau berisi nilai yang tidak dikenal", Map.of());
+    }
+
+    /** Minggu 14: kegagalan database tidak membocorkan detail SQL ke pemanggil. */
+    @ExceptionHandler(DataAksesException.class)
+    public ResponseEntity<KesalahanApi> kegagalanPenyimpanan(DataAksesException e) {
+        return respons(HttpStatus.INTERNAL_SERVER_ERROR, 500, "Terjadi kesalahan pada penyimpanan data", Map.of());
     }
 
     private static ResponseEntity<KesalahanApi> respons(HttpStatus status, int kode, String pesan,
