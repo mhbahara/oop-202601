@@ -15,6 +15,9 @@ public class AsetService {
     }
 
     public AsetResponse buat(AsetRequest permintaan) {
+        if (repository.cariByKode(permintaan.kode()).isPresent()) {
+            throw new AsetSudahAdaException(permintaan.kode());
+        }
         Aset aset = AsetFactory.buat(
                 permintaan.jenis(), permintaan.kode(), permintaan.nama(), atribut(permintaan));
         repository.simpan(aset);
