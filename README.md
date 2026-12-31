@@ -74,3 +74,31 @@ Rincian per minggu ada di RPS dan matriks penilaian.
 
 Liang, *Introduction to Java Programming and Data Structures*; Horstmann, *Core Java Vol. I*; Schildt, *Java: The Complete Reference*;
 Spring Boot Reference Documentation; JUnit 5 User Guide; PostgreSQL Documentation.
+
+## Cara Menjalankan
+
+1. Buka Docker Desktop, lalu jalankan `docker compose up -d --build`.
+2. Buka dokumentasi API (OpenAPI): http://localhost:8080/swagger-ui.html
+3. Hentikan sistem dengan `docker compose down`.
+
+### Alur peminjaman
+1. `POST /api/aset` untuk menambah aset.
+2. `POST /api/peminjaman` untuk mengajukan (peminjam contoh: P-01).
+3. `POST /api/peminjaman/{id}/setujui`, lalu `/pinjam`, lalu `/kembalikan`.
+
+### Tes
+Muat variabel dari `.env`, lalu jalankan `.\scripts\uji.ps1`.
+
+## Menjalankan Aplikasi
+
+1. Salin `.env.example` menjadi `.env`, lalu isi `DB_PASSWORD`.
+2. Nyalakan Docker Desktop, lalu jalankan `docker compose up --build`.
+3. Buka http://localhost:8080/swagger-ui.html
+
+Endpoint peminjaman:
+
+- `POST /api/peminjaman` : ajukan (contoh peminjam: P-01)
+- `GET /api/peminjaman/{id}` : lihat
+- `POST /api/peminjaman/{id}/setujui`
+- `POST /api/peminjaman/{id}/pinjam`
+- `POST /api/peminjaman/{id}/kembalikan`
