@@ -10,6 +10,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -65,6 +67,34 @@ public class JdbcPeminjamanDAO implements PeminjamanDAO {
             }
         } catch (SQLException e) {
             throw new DataAksesException("Gagal mencari peminjaman " + id, e);
+        }
+    }
+
+    public List<Peminjaman> semua() {
+        String sql = "SELECT id FROM peminjaman ORDER BY mulai";
+        List<String> daftarId = new ArrayList<>();
+        try (Connection c = sumberKoneksi.get();
+                PreparedStatement ps = c.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                daftarId.add(rs.getString("id"));
+            }
+        } catch (SQLException e) {
+            throw new DataAksesException("Gagal membaca daftar peminjaman", e);
+        }
+        return daftarId.stream().map(id -> cariById(id).orElseThrow()).toList();
+    }
+
+    public Optional<Peminjam> cariPeminjam(String id) {
+        String sql = "SELECT nama FROM peminjam WHERE id = ?";
+        try (Connection c = sumberKoneksi.get();
+                PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(new Peminjam(id, rs.getString("nama"))) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DataAksesException("Gagal mencari peminjam " + id, e);
         }
     }
 

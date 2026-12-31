@@ -6,10 +6,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 /** DISEDIAKAN dosen. Penyimpanan di memori agar minggu 12-13 tidak butuh database. */
 @Repository
+@ConditionalOnProperty(name = "aset.penyimpanan", havingValue = "memori", matchIfMissing = true)
 public class InMemoryAsetRepository implements AsetRepository {
 
     private final Map<String, Aset> data = new ConcurrentHashMap<>();
